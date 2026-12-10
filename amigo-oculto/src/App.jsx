@@ -1,11 +1,10 @@
-
+import AmigoOculto from "./components/AmigoOculto";
 function App() {
-
   return (
     <div>
-      <ul></ul>
+      <AmigoOculto />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

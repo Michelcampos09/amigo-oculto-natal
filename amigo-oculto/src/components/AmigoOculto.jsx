@@ -1,28 +1,69 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabase";
-export default function AmigoOculto( ){
-    const [nome, setNome] = useState('')
-    const [cat1, setCat1] = useState('')
-    const [cat2, setCat2] = useState('')
-    const [cat3, setCat3] = useState('')
-    const [participantes, setParticipantes] = useState([])
 
-    async function buscarParticipantes() {
-    const { data } = await supabase
-    .from('participantes')
-    .select('*')
+const opcoes = [
+  "Roupas",
+  "Livros",
+  "Jogos",
+  "Eletrônicos",
+  "Perfumes",
+  "Doces",
+];
 
-    if (data) setParticipantes(data)
+export default function AmigoOculto() {
+  const [nome, setNome] = useState("");
+  const [cat1, setCat1] = useState("");
+  const [cat2, setCat2] = useState("");
+  const [cat3, setCat3] = useState("");
+  const [participantes, setParticipantes] = useState([]);
+
+  async function buscarParticipantes() {
+    const { data } = await supabase.from("participantes").select("*");
+
+    if (data) setParticipantes(data);
+  }
+
+  useEffect(() => {
+    buscarParticipantes();
+  }, []);
+
+  async function salvar(e) {
+    e.preventDefault();
+
+    if (!nome || !cat1 || !cat2 || !cat3) {
+      alert("Preencha o nome e as 3 categorias!");
+      return;
     }
+    const { error } = await supabase
+      .from("participantes")
+      .insert([{ nome, categorias: [cat1, cat2, cat3] }]);
 
-        useEffect(() => {
-  buscarParticipantes()
-        }, [])
+    if (error) {
+      alert("Erro ao cadastrar!");
+      return;
+    }
+    setNome("");
+    setCat1("");
+    setCat2("");
+    setCat3("");
+    buscarParticipantes();
+  }
 
-    return (
-        <div>
-
-        </div>
-    )
-
+  return (
+    <div>
+      <h1>Amigo Oculto - 2026</h1>
+      <p>Natal da família Campos</p>
+      <form onSubmit={salvar}>
+        <input
+          type="text"
+          placeholder="Nome completo:"
+          value={nome}
+          onChange={(e) => {
+            setNome(e.target.value);
+          }}
+        />
+        <select value={cat1} onChange={(e) => setCat1(e.target.value)}></select>
+      </form>
+    </div>
+  );
 }
