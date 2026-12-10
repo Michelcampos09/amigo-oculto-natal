@@ -49,9 +49,22 @@ export default function AmigoOculto({ isAdmin }) {
     buscarParticipantes();
   }
 
+  async function remover(id) {
+    const { error } = await supabase
+      .from("participantes")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      alert("Não foi possível remover essa pessoa.");
+      return;
+    }
+    buscarParticipantes();
+  }
+
   return (
     <div>
-      <h1>Amigo Oculto - 2026</h1>
+      <h1>Amigo Oculto - 2026 {isAdmin && "(Admin)"}</h1>
       <p>Natal da família Campos</p>
       <form onSubmit={salvar}>
         <input
@@ -90,6 +103,7 @@ export default function AmigoOculto({ isAdmin }) {
           {participantes.map((item) => (
             <li key={item.id}>
               <strong>{item.nome}</strong>: {item.categorias.join(", ")}
+              <button onClick={() => remover(item.id)}>Remover pessoa</button>
             </li>
           ))}
         </ul>
