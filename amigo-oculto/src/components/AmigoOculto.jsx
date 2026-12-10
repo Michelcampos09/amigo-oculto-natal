@@ -10,7 +10,7 @@ const opcoes = [
   "Doces",
 ];
 
-export default function AmigoOculto() {
+export default function AmigoOculto({ isAdmin }) {
   const [nome, setNome] = useState("");
   const [cat1, setCat1] = useState("");
   const [cat2, setCat2] = useState("");
