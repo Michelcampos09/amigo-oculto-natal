@@ -1,20 +1,36 @@
-import { LIMITE_ESCOLHAS, OPCOES_CATEGORIAS } from "../constants/categorias";
+import {
+  LIMITE_ESCOLHAS,
+  MINIMO_ESCOLHAS,
+  OPCOES_CATEGORIAS,
+} from "../constants/categorias";
 import { IconeCheck } from "./IconesNatal";
 
 export default function SeletorCategorias({
   selecionadas,
   aoAlternarCategoria,
 }) {
+  const minimoAtingido = selecionadas.length >= MINIMO_ESCOLHAS;
   const limiteAtingido = selecionadas.length >= LIMITE_ESCOLHAS;
-  const faltam = LIMITE_ESCOLHAS - selecionadas.length;
+  const faltamParaMaximo = LIMITE_ESCOLHAS - selecionadas.length;
+
+  let dicaContador = "";
+  if (!minimoAtingido) {
+    dicaContador = `Escolha pelo menos ${MINIMO_ESCOLHAS} opção (você pode marcar até ${LIMITE_ESCOLHAS}).`;
+  } else if (limiteAtingido) {
+    dicaContador = `Limite de ${LIMITE_ESCOLHAS} opções atingido. Para trocar, toque em uma marcada.`;
+  } else {
+    dicaContador = `Já pode confirmar, ou escolher mais ${faltamParaMaximo} ${
+      faltamParaMaximo === 1 ? "opção" : "opções"
+    }.`;
+  }
 
   return (
     <>
       <div className="passo-bloco">
         <div className="passo-cabecalho">
           <span className="passo-titulo">
-            <span className="passo-numero">2.</span> Escolha {LIMITE_ESCOLHAS}{" "}
-            opções que você gostaria de ganhar
+            <span className="passo-numero">2.</span> Escolha de {MINIMO_ESCOLHAS}{" "}
+            a {LIMITE_ESCOLHAS} opções que você gostaria de ganhar
           </span>
           <p className="passo-ajuda">
             Toque nas opções abaixo para marcar ou desmarcar.
@@ -23,7 +39,7 @@ export default function SeletorCategorias({
 
         <div
           className={`barra-contador ${
-            limiteAtingido ? "barra-contador--completa" : ""
+            minimoAtingido ? "barra-contador--completa" : ""
           }`}
           aria-live="polite"
         >
@@ -31,13 +47,7 @@ export default function SeletorCategorias({
             <strong className="contador-texto">
               Selecionadas: {selecionadas.length} de {LIMITE_ESCOLHAS}
             </strong>
-            <span className="contador-dica">
-              {limiteAtingido
-                ? "Pronto! Você já escolheu 3. Para trocar, toque em uma marcada."
-                : `Falta escolher ${faltam} ${
-                    faltam === 1 ? "opção" : "opções"
-                  }.`}
-            </span>
+            <span className="contador-dica">{dicaContador}</span>
           </div>
           <div className="contador-pontos" aria-hidden="true">
             {[0, 1, 2].map((posicao) => (

@@ -17,6 +17,8 @@ export const OPCOES_CATEGORIAS = [
   "Surpresa / Livre",
 ];
 
+export const MINIMO_ESCOLHAS = 1;
+
 export const LIMITE_ESCOLHAS = 3;
 
 export const FLOCOS_DECORATIVOS = Array.from({ length: 12 }, (_, indice) => indice);

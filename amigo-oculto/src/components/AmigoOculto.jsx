@@ -79,10 +79,15 @@ export default function AmigoOculto({ isAdmin = false }) {
       return false;
     }
 
+    const textoOpcoes =
+      categorias.length === 1
+        ? "Sua opção escolhida já está na lista do Amigo Oculto da família."
+        : `Suas ${categorias.length} opções já estão na lista do Amigo Oculto da família.`;
+
     setFeedbackForm({
       tipo: "sucesso",
       titulo: "Cadastro realizado com sucesso!",
-      texto: `Que ótimo, ${nomeLimpo}! Suas 3 opções já estão na lista do Amigo Oculto da família.`,
+      texto: `Que ótimo, ${nomeLimpo}! ${textoOpcoes}`,
     });
     buscarParticipantes();
     return true;

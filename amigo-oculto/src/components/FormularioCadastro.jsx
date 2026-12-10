@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LIMITE_ESCOLHAS } from "../constants/categorias";
+import { LIMITE_ESCOLHAS, MINIMO_ESCOLHAS } from "../constants/categorias";
 import AvisoFeedback from "./AvisoFeedback";
 import SeletorCategorias from "./SeletorCategorias";
 
@@ -41,13 +41,12 @@ export default function FormularioCadastro({
 
     const nomeLimpo = nome.trim();
 
-    if (!nomeLimpo && selecionadas.length !== LIMITE_ESCOLHAS) {
+    if (!nomeLimpo && selecionadas.length < MINIMO_ESCOLHAS) {
       aoLimparFeedback();
       setErroValidacao({
         tipo: "erro",
         titulo: "Falta preencher seus dados",
-        texto:
-          "Escreva o seu nome no passo 1 e escolha exatamente 3 opções de presente no passo 2.",
+        texto: `Escreva o seu nome no passo 1 e escolha pelo menos ${MINIMO_ESCOLHAS} opção (até ${LIMITE_ESCOLHAS}) no passo 2.`,
       });
       return;
     }
@@ -63,20 +62,12 @@ export default function FormularioCadastro({
       return;
     }
 
-    if (selecionadas.length < LIMITE_ESCOLHAS) {
-      const faltam = LIMITE_ESCOLHAS - selecionadas.length;
-      const textoQuantidade =
-        selecionadas.length === 0
-          ? "Você ainda não escolheu nenhuma opção. Marque 3 categorias no passo 2."
-          : `Você escolheu ${selecionadas.length} ${
-              selecionadas.length === 1 ? "opção" : "opções"
-            }. Falta escolher só mais ${faltam}!`;
-
+    if (selecionadas.length < MINIMO_ESCOLHAS) {
       aoLimparFeedback();
       setErroValidacao({
         tipo: "erro",
-        titulo: "Escolha 3 opções de presente",
-        texto: textoQuantidade,
+        titulo: `Escolha pelo menos ${MINIMO_ESCOLHAS} opção`,
+        texto: `Marque de ${MINIMO_ESCOLHAS} a ${LIMITE_ESCOLHAS} categorias de presente no passo 2 antes de confirmar.`,
       });
       return;
     }
