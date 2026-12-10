@@ -103,7 +103,11 @@ export default function AmigoOculto({ isAdmin }) {
           {participantes.map((item) => (
             <li key={item.id}>
               <strong>{item.nome}</strong>: {item.categorias.join(", ")}
-              <button onClick={() => remover(item.id)}>Remover pessoa</button>
+              {isAdmin && (
+                <button type="button" onClick={() => remover(item.id)}>
+                  Remover
+                </button>
+              )}
             </li>
           ))}
         </ul>

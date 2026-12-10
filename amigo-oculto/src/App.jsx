@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Admin from "./components/Admin";
 import AmigoOculto from "./components/AmigoOculto";
 function App() {
   return (
@@ -6,7 +7,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<AmigoOculto />} />
-          <Route path="/admin" element={<AmigoOculto isAdmin={true} />} />
+          <Route path="/admin" element={<Admin isAdmin={true} />} />
         </Routes>
       </BrowserRouter>
     </div>
