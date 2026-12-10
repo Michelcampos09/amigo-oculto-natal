@@ -62,7 +62,24 @@ export default function AmigoOculto() {
             setNome(e.target.value);
           }}
         />
-        <select value={cat1} onChange={(e) => setCat1(e.target.value)}></select>
+        <select value={cat1} onChange={(e) => setCat1(e.target.value)}>
+          <option value="">1ª categoria</option>
+          {opcoes.map((item) => (
+            <option key={item}>{item}</option>
+          ))}
+        </select>
+        <select value={cat2} onChange={(e) => setCat2(e.target.value)}>
+          <option value="">2ª categoria</option>
+          {opcoes.map((item) => (
+            <option key={item}>{item}</option>
+          ))}
+        </select>
+        <select value={cat3} onChange={() => setCat3(e.target.value)}>
+          <option value="">3ª categoria</option>
+          {opcoes.map((item) => (
+            <option key={item}>{item}</option>
+          ))}
+        </select>
       </form>
     </div>
   );
