@@ -1,4 +1,11 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import {
+  LIMITE_ESCOLHAS,
+  MINIMO_ESCOLHAS,
+  OPCOES_CATEGORIAS,
+  TAMANHO_MAX_NOME,
+  TAMANHO_MIN_NOME,
+} from "../constants/categorias";
 import { supabase } from "../supabase";
 import "./AmigoOculto.css";
 import AmbienteNatal from "./AmbienteNatal";
@@ -7,15 +14,27 @@ import DivisorNatalino from "./DivisorNatalino";
 import FormularioCadastro from "./FormularioCadastro";
 import ListaParticipantes from "./ListaParticipantes";
 
-export default function AmigoOculto({ isAdmin = false }) {
+export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false }) {
   const [participantes, setParticipantes] = useState([]);
-  const [carregandoLista, setCarregandoLista] = useState(true);
-  const [erroLista, setErroLista] = useState("");
-  const [salvando, setSalvando] = useState(false);
+  const [carregandoLista, setCarregandoLista] = useState(() => Boolean(supabase));
+  const [erroLista, setErroLista] = useState(() =>
+    supabase
+      ? ""
+      : "As variáveis de conexão com o banco não estão configuradas neste ambiente."
+  );
+  const [enviando, setEnviando] = useState(false);
   const [feedbackForm, setFeedbackForm] = useState(null);
   const [feedbackAdmin, setFeedbackAdmin] = useState(null);
 
   async function buscarParticipantes() {
+    if (!supabase) {
+      setErroLista(
+        "As variáveis de conexão com o banco não estão configuradas neste ambiente."
+      );
+      setCarregandoLista(false);
+      return;
+    }
+
     setCarregandoLista(true);
     setErroLista("");
 
@@ -34,6 +53,10 @@ export default function AmigoOculto({ isAdmin = false }) {
   }
 
   useEffect(() => {
+    if (!supabase) {
+      return;
+    }
+
     let ativo = true;
 
     async function carregarInicial() {
@@ -59,15 +82,47 @@ export default function AmigoOculto({ isAdmin = false }) {
     };
   }, []);
 
-  async function cadastrarParticipante(nomeLimpo, categorias) {
-    setSalvando(true);
+  async function cadastrarParticipante(nomeRecebido, categoriasRecebidas) {
+    if (enviando) return false;
+
+    if (!supabase) {
+      setFeedbackForm({
+        tipo: "erro",
+        titulo: "Configuração indisponível",
+        texto:
+          "Não foi possível conectar ao serviço agora. Tente novamente mais tarde.",
+      });
+      return false;
+    }
+
+    const nomeLimpo = nomeRecebido.trim().replace(/\s+/g, " ");
+    const categorias = Array.from(new Set(categoriasRecebidas)).filter((item) =>
+      OPCOES_CATEGORIAS.includes(item)
+    );
+
+    if (
+      nomeLimpo.length < TAMANHO_MIN_NOME ||
+      nomeLimpo.length > TAMANHO_MAX_NOME ||
+      categorias.length < MINIMO_ESCOLHAS ||
+      categorias.length > LIMITE_ESCOLHAS
+    ) {
+      setFeedbackForm({
+        tipo: "erro",
+        titulo: "Verifique os dados informados",
+        texto:
+          "Confira seu nome e selecione de 1 a 3 opções válidas antes de enviar.",
+      });
+      return false;
+    }
+
+    setEnviando(true);
     setFeedbackForm(null);
 
     const { error } = await supabase
       .from("participantes")
       .insert([{ nome: nomeLimpo, categorias }]);
 
-    setSalvando(false);
+    setEnviando(false);
 
     if (error) {
       setFeedbackForm({
@@ -94,17 +149,26 @@ export default function AmigoOculto({ isAdmin = false }) {
   }
 
   async function removerParticipante(participante) {
-    setFeedbackAdmin(null);
-
-    const { error } = await supabase
-      .from("participantes")
-      .delete()
-      .eq("id", participante.id);
-
-    if (error) {
+    if (!supabase) {
       setFeedbackAdmin({
         tipo: "erro",
-        texto: `Não foi possível remover ${participante.nome}. Tente novamente.`,
+        texto: "Não foi possível conectar ao serviço para remover.",
+      });
+      return;
+    }
+
+    setFeedbackAdmin(null);
+
+    const { data, error } = await supabase
+      .from("participantes")
+      .delete()
+      .eq("id", participante.id)
+      .select("id");
+
+    if (error || !data || data.length === 0) {
+      setFeedbackAdmin({
+        tipo: "erro",
+        texto: `Não foi possível remover ${participante.nome}. Verifique se você continua conectado e tente novamente.`,
       });
       return;
     }
@@ -121,11 +185,16 @@ export default function AmigoOculto({ isAdmin = false }) {
       <AmbienteNatal />
 
       <main className="conteudo-principal">
-        <CabecalhoConvite isAdmin={isAdmin} />
+        <CabecalhoConvite
+          isAdmin={isAdmin}
+          aoSair={aoSair}
+          saindo={saindo}
+        />
 
         <FormularioCadastro
+          participantes={participantes}
           aoCadastrar={cadastrarParticipante}
-          salvando={salvando}
+          enviando={enviando}
           feedback={feedbackForm}
           aoLimparFeedback={() => setFeedbackForm(null)}
         />

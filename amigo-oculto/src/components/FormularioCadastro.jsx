@@ -1,17 +1,29 @@
 import { useState } from "react";
-import { LIMITE_ESCOLHAS, MINIMO_ESCOLHAS } from "../constants/categorias";
+import {
+  LIMITE_ESCOLHAS,
+  MINIMO_ESCOLHAS,
+  OPCOES_CATEGORIAS,
+  TAMANHO_MAX_NOME,
+  TAMANHO_MIN_NOME,
+} from "../constants/categorias";
 import AvisoFeedback from "./AvisoFeedback";
 import SeletorCategorias from "./SeletorCategorias";
 
+function normalizarNome(valor) {
+  return valor.trim().replace(/\s+/g, " ");
+}
+
 export default function FormularioCadastro({
+  participantes = [],
   aoCadastrar,
-  salvando,
+  enviando,
   feedback,
   aoLimparFeedback,
 }) {
   const [nome, setNome] = useState("");
   const [selecionadas, setSelecionadas] = useState([]);
   const [erroValidacao, setErroValidacao] = useState(null);
+  const [confirmandoDuplicado, setConfirmandoDuplicado] = useState(false);
 
   function limparErrosVisiveis() {
     if (erroValidacao) {
@@ -36,13 +48,34 @@ export default function FormularioCadastro({
     });
   }
 
+  async function enviarCadastro(nomeLimpo, categoriasValidas) {
+    setErroValidacao(null);
+    setConfirmandoDuplicado(false);
+
+    const sucesso = await aoCadastrar(nomeLimpo, categoriasValidas);
+
+    if (sucesso) {
+      setNome("");
+      setSelecionadas([]);
+    }
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+    if (enviando) return;
 
-    const nomeLimpo = nome.trim();
+    const nomeLimpo = normalizarNome(nome);
+    const categoriasValidas = Array.from(new Set(selecionadas)).filter((item) =>
+      OPCOES_CATEGORIAS.includes(item)
+    );
+    const categoriasForaDoPadrao =
+      categoriasValidas.length !== selecionadas.length ||
+      categoriasValidas.length < MINIMO_ESCOLHAS ||
+      categoriasValidas.length > LIMITE_ESCOLHAS;
 
-    if (!nomeLimpo && selecionadas.length < MINIMO_ESCOLHAS) {
+    if (!nomeLimpo && categoriasValidas.length < MINIMO_ESCOLHAS) {
       aoLimparFeedback();
+      setConfirmandoDuplicado(false);
       setErroValidacao({
         tipo: "erro",
         titulo: "Falta preencher seus dados",
@@ -53,6 +86,7 @@ export default function FormularioCadastro({
 
     if (!nomeLimpo) {
       aoLimparFeedback();
+      setConfirmandoDuplicado(false);
       setErroValidacao({
         tipo: "erro",
         titulo: "Faltou o seu nome",
@@ -62,26 +96,56 @@ export default function FormularioCadastro({
       return;
     }
 
-    if (selecionadas.length < MINIMO_ESCOLHAS) {
+    if (nomeLimpo.length < TAMANHO_MIN_NOME) {
       aoLimparFeedback();
+      setConfirmandoDuplicado(false);
       setErroValidacao({
         tipo: "erro",
-        titulo: `Escolha pelo menos ${MINIMO_ESCOLHAS} opção`,
-        texto: `Marque de ${MINIMO_ESCOLHAS} a ${LIMITE_ESCOLHAS} opções nas categorias antes de confirmar.`,
+        titulo: "Nome muito curto",
+        texto: `Digite pelo menos ${TAMANHO_MIN_NOME} letras no seu nome.`,
       });
       return;
     }
 
-    setErroValidacao(null);
-    const sucesso = await aoCadastrar(nomeLimpo, selecionadas);
-
-    if (sucesso) {
-      setNome("");
-      setSelecionadas([]);
+    if (nomeLimpo.length > TAMANHO_MAX_NOME) {
+      aoLimparFeedback();
+      setConfirmandoDuplicado(false);
+      setErroValidacao({
+        tipo: "erro",
+        titulo: "Nome muito grande",
+        texto: `Use no máximo ${TAMANHO_MAX_NOME} caracteres no seu nome.`,
+      });
+      return;
     }
+
+    if (categoriasForaDoPadrao) {
+      aoLimparFeedback();
+      setConfirmandoDuplicado(false);
+      setErroValidacao({
+        tipo: "erro",
+        titulo: `Escolha pelo menos ${MINIMO_ESCOLHAS} opção`,
+        texto: `Marque de ${MINIMO_ESCOLHAS} a ${LIMITE_ESCOLHAS} opções válidas nas categorias antes de confirmar.`,
+      });
+      return;
+    }
+
+    const nomeNormalizado = nomeLimpo.toLowerCase();
+    const jaExisteNome = participantes.some(
+      (item) => normalizarNome(item.nome || "").toLowerCase() === nomeNormalizado
+    );
+
+    if (jaExisteNome && !confirmandoDuplicado) {
+      aoLimparFeedback();
+      setErroValidacao(null);
+      setConfirmandoDuplicado(true);
+      return;
+    }
+
+    await enviarCadastro(nomeLimpo, categoriasValidas);
   }
 
   const avisoVisivel = erroValidacao || feedback;
+  const nomeExibicaoDuplicado = normalizarNome(nome);
 
   return (
     <section className="cartao-secao" aria-labelledby="titulo-cadastro">
@@ -101,11 +165,13 @@ export default function FormularioCadastro({
             id="campo-nome"
             type="text"
             autoComplete="name"
+            maxLength={TAMANHO_MAX_NOME}
             className="campo-texto"
             placeholder="Ex.: Tia Maria ou João Campos"
             value={nome}
             onChange={(e) => {
               setNome(e.target.value);
+              setConfirmandoDuplicado(false);
               limparErrosVisiveis();
             }}
           />
@@ -115,6 +181,50 @@ export default function FormularioCadastro({
           selecionadas={selecionadas}
           aoAlternarCategoria={alternarCategoria}
         />
+
+        {confirmandoDuplicado && (
+          <div
+            className="confirmacao-duplicado"
+            role="alertdialog"
+            aria-label="Nome já cadastrado na lista"
+          >
+            <strong className="confirmacao-duplicado-titulo">
+              Esse nome já aparece na lista
+            </strong>
+            <p className="confirmacao-duplicado-texto">
+              Já existe alguém com o nome{" "}
+              <strong>{nomeExibicaoDuplicado}</strong> na lista. É outra pessoa
+              ou você deseja cadastrar mesmo assim?
+            </p>
+            <div className="confirmacao-botoes">
+              <button
+                type="button"
+                className="botao-cancelar"
+                disabled={enviando}
+                onClick={() => setConfirmandoDuplicado(false)}
+              >
+                Alterar o nome
+              </button>
+              <button
+                type="button"
+                className="botao-confirmar-duplicado"
+                disabled={enviando}
+                onClick={() =>
+                  enviarCadastro(
+                    nomeExibicaoDuplicado,
+                    Array.from(new Set(selecionadas)).filter((item) =>
+                      OPCOES_CATEGORIAS.includes(item)
+                    )
+                  )
+                }
+              >
+                {enviando
+                  ? "Salvando suas escolhas..."
+                  : "Sim, cadastrar mesmo assim"}
+              </button>
+            </div>
+          </div>
+        )}
 
         {avisoVisivel && (
           <AvisoFeedback
@@ -128,8 +238,8 @@ export default function FormularioCadastro({
           />
         )}
 
-        <button type="submit" className="botao-principal" disabled={salvando}>
-          {salvando ? "Salvando suas escolhas..." : "Confirmar meu cadastro"}
+        <button type="submit" className="botao-principal" disabled={enviando}>
+          {enviando ? "Enviando cadastro..." : "Confirmar meu cadastro"}
         </button>
       </form>
     </section>

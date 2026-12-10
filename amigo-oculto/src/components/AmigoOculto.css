@@ -816,6 +816,143 @@ input {
   margin: 0;
 }
 
+/* Cabeçalho Admin, Login e Confirmação de Duplicidade */
+.barra-admin-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.barra-admin-cabecalho .badge-admin {
+  margin: 0;
+}
+
+.botao-sair-admin {
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 246, 238, 0.45);
+  background-color: rgba(250, 246, 238, 0.12);
+  color: #fffdf9;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.botao-sair-admin:hover:not(:disabled) {
+  background-color: rgba(250, 246, 238, 0.22);
+  border-color: var(--dourado-claro);
+}
+
+.botao-sair-admin:disabled {
+  opacity: 0.68;
+  cursor: wait;
+}
+
+.botao-sair-admin:focus-visible {
+  outline: 3px solid var(--dourado-claro);
+  outline-offset: 2px;
+}
+
+.conteudo-login {
+  max-width: 520px;
+}
+
+.cartao-carregando-sessao {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.cartao-login {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rodape-login {
+  padding-top: 8px;
+  border-top: 1px solid var(--borda-suave);
+  text-align: center;
+}
+
+.link-voltar-inicio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--verde-escuro);
+  font-size: 0.96rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-voltar-inicio:hover {
+  background-color: var(--verde-suave);
+  text-decoration: underline;
+}
+
+.link-voltar-inicio:focus-visible {
+  outline: 3px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.confirmacao-duplicado {
+  padding: 16px;
+  border-radius: 12px;
+  border: 2px solid var(--dourado);
+  background-color: var(--marfim-suave);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: aparecerSuave 0.22s ease-out;
+}
+
+.confirmacao-duplicado-titulo {
+  font-size: 1.04rem;
+  color: var(--verde-escuro);
+}
+
+.confirmacao-duplicado-texto {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: var(--texto-principal);
+}
+
+.botao-confirmar-duplicado {
+  flex: 1 1 180px;
+  min-height: 50px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--verde-escuro);
+  background-color: var(--verde-escuro);
+  color: #fffdf9;
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-confirmar-duplicado:hover:not(:disabled) {
+  background-color: var(--verde-medio);
+  border-color: var(--verde-medio);
+}
+
+.botao-confirmar-duplicado:focus-visible {
+  outline: 3px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.botao-confirmar-duplicado:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
 @keyframes aparecerSuave {
   from {
     opacity: 0;

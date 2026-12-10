@@ -21,6 +21,10 @@ export const OPCOES_CATEGORIAS = [
   "Surpresa / Livre",
 ];
 
+export const TAMANHO_MIN_NOME = 2;
+
+export const TAMANHO_MAX_NOME = 60;
+
 export const MINIMO_ESCOLHAS = 1;
 
 export const LIMITE_ESCOLHAS = 3;
