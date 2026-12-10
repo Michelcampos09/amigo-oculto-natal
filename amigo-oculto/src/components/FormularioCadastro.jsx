@@ -46,7 +46,7 @@ export default function FormularioCadastro({
       setErroValidacao({
         tipo: "erro",
         titulo: "Falta preencher seus dados",
-        texto: `Escreva o seu nome no passo 1 e escolha pelo menos ${MINIMO_ESCOLHAS} opção (até ${LIMITE_ESCOLHAS}) no passo 2.`,
+        texto: `Escreva o seu nome e escolha pelo menos ${MINIMO_ESCOLHAS} opção (até ${LIMITE_ESCOLHAS}) nas categorias.`,
       });
       return;
     }
@@ -57,7 +57,7 @@ export default function FormularioCadastro({
         tipo: "erro",
         titulo: "Faltou o seu nome",
         texto:
-          "Por favor, digite o seu nome no passo 1 para sabermos quem escolheu os presentes.",
+          "Por favor, digite o seu nome para sabermos quem escolheu os presentes.",
       });
       return;
     }
@@ -67,7 +67,7 @@ export default function FormularioCadastro({
       setErroValidacao({
         tipo: "erro",
         titulo: `Escolha pelo menos ${MINIMO_ESCOLHAS} opção`,
-        texto: `Marque de ${MINIMO_ESCOLHAS} a ${LIMITE_ESCOLHAS} categorias de presente no passo 2 antes de confirmar.`,
+        texto: `Marque de ${MINIMO_ESCOLHAS} a ${LIMITE_ESCOLHAS} opções nas categorias antes de confirmar.`,
       });
       return;
     }
