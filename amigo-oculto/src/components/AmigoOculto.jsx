@@ -80,6 +80,19 @@ export default function AmigoOculto() {
             <option key={item}>{item}</option>
           ))}
         </select>
+
+        <button type="submit">Cadastrar</button>
+
+        <hr />
+
+        <h2>Participantes {participantes.length}</h2>
+        <ul>
+          {participantes.map((item) => (
+            <strong>
+              <li key={item.id}>{item.nome}</li>: {item.categorias.join(", ")}
+            </strong>
+          ))}
+        </ul>
       </form>
     </div>
   );
