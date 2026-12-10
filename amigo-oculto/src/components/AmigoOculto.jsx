@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "../supabase";
 export default function AmigoOculto( ){
     const [nome, setNome] = useState('')
