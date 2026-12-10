@@ -1,8 +1,14 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AmigoOculto from "./components/AmigoOculto";
 function App() {
   return (
     <div>
-      <AmigoOculto />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<AmigoOculto />} />
+          <Route path="/admin" element={<AmigoOculto isAdmin={true} />} />
+        </Routes>
+      </BrowserRouter>
     </div>
   );
 }
