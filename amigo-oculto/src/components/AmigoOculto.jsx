@@ -88,9 +88,9 @@ export default function AmigoOculto() {
         <h2>Participantes {participantes.length}</h2>
         <ul>
           {participantes.map((item) => (
-            <strong>
-              <li key={item.id}>{item.nome}</li>: {item.categorias.join(", ")}
-            </strong>
+            <li key={item.id}>
+              <strong>{item.nome}</strong>: {item.categorias.join(", ")}
+            </li>
           ))}
         </ul>
       </form>
