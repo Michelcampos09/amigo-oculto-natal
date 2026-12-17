@@ -1,4 +1,5 @@
-import { IconePinheiroEstrela } from "./IconesNatal";
+import { VALOR_MINIMO_PRESENTE } from "../constants/categorias";
+import { IconeEtiquetaValor, IconePinheiroEstrela } from "./IconesNatal";
 
 export default function CabecalhoConvite({ isAdmin, aoSair, saindo = false }) {
   return (
@@ -26,6 +27,12 @@ export default function CabecalhoConvite({ isAdmin, aoSair, saindo = false }) {
           Deixe seu nome e escolha até 3 ideias do que você gostaria de ganhar
           neste Natal.
         </p>
+        <div className="convite-valor-minimo" role="note">
+          <IconeEtiquetaValor />
+          <span>
+            Valor mínimo do presente: <strong>{VALOR_MINIMO_PRESENTE}</strong>
+          </span>
+        </div>
       </div>
     </header>
   );

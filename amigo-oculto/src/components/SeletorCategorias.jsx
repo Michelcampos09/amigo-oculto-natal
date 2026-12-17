@@ -2,6 +2,7 @@ import {
   LIMITE_ESCOLHAS,
   MINIMO_ESCOLHAS,
   OPCOES_CATEGORIAS,
+  VALOR_MINIMO_PRESENTE,
 } from "../constants/categorias";
 import { IconeCheck } from "./IconesNatal";
 
@@ -33,7 +34,8 @@ export default function SeletorCategorias({
             a {LIMITE_ESCOLHAS} opções que você gostaria de ganhar
           </span>
           <p className="passo-ajuda">
-            Toque nas opções abaixo para marcar ou desmarcar.
+            Toque nas opções abaixo para marcar ou desmarcar — lembrando que o
+            valor mínimo do presente é {VALOR_MINIMO_PRESENTE}.
           </p>
         </div>
 

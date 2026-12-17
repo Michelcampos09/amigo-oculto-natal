@@ -58,31 +58,40 @@ export default function Login() {
     setEntrando(true);
     setErro(null);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: emailLimpo,
-      password: senha,
-    });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: emailLimpo,
+        password: senha,
+      });
 
-    setEntrando(false);
+      if (error) {
+        if (error.status === 429) {
+          setErro({
+            titulo: "Muitas tentativas seguidas",
+            texto:
+              "Aguarde alguns instantes antes de tentar entrar novamente.",
+          });
+          return;
+        }
 
-    if (error) {
-      if (error.status === 429) {
         setErro({
-          titulo: "Muitas tentativas seguidas",
+          titulo: "Não foi possível entrar",
           texto:
-            "Aguarde alguns instantes antes de tentar entrar novamente.",
+            "E-mail ou senha incorretos. Confira os dados e tente novamente.",
         });
         return;
       }
 
+      navigate("/admin", { replace: true });
+    } catch {
       setErro({
-        titulo: "Não foi possível entrar",
-        texto: "E-mail ou senha incorretos. Confira os dados e tente novamente.",
+        titulo: "Erro de conexão",
+        texto:
+          "Não foi possível conectar ao serviço de autenticação. Tente novamente em instantes.",
       });
-      return;
+    } finally {
+      setEntrando(false);
     }
-
-    navigate("/admin", { replace: true });
   }
 
   return (

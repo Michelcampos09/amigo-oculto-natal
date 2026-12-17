@@ -34,12 +34,14 @@ export default function Admin() {
     if (saindo) return;
     setSaindo(true);
 
-    if (supabase) {
-      await supabase.auth.signOut();
+    try {
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+    } finally {
+      setSaindo(false);
+      navigate("/login", { replace: true });
     }
-
-    setSaindo(false);
-    navigate("/login", { replace: true });
   }
 
   return <AmigoOculto isAdmin={true} aoSair={encerrarSessao} saindo={saindo} />;

@@ -101,3 +101,58 @@ export function IconeCheck() {
     </svg>
   );
 }
+
+export function IconeRecado() {
+  return (
+    <svg
+      className="icone-svg icone-secao"
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M6.5 5.5H17.5L21.5 9.5V22C21.5 22.8 20.8 23.5 20 23.5H6.5C5.7 23.5 5 22.8 5 22V7C5 6.2 5.7 5.5 6.5 5.5Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17 5.5V10H21.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        className="svg-traco-dourado"
+        d="M9 13.5H17.5M9 17.5H15.5"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function IconeEtiquetaValor() {
+  return (
+    <svg
+      className="icone-svg icone-valor"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        className="svg-traco-dourado-claro"
+        d="M10.5 3.5H15.5C16.1 3.5 16.5 3.9 16.5 4.5V9.5L9.8 16.2C9.2 16.8 8.2 16.8 7.6 16.2L3.8 12.4C3.2 11.8 3.2 10.8 3.8 10.2L10.5 3.5Z"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle
+        className="svg-traco-dourado-claro"
+        cx="13.5"
+        cy="6.5"
+        r="1"
+        strokeWidth="1.3"
+      />
+    </svg>
+  );
+}

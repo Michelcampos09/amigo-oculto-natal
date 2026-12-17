@@ -49,7 +49,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font-family: inherit;
   font-size: inherit;
 }
@@ -205,6 +206,32 @@ input {
   font-size: 1rem;
   line-height: 1.55;
   color: #eef1ea;
+}
+
+.convite-valor-minimo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 160, 78, 0.55);
+  background-color: rgba(250, 246, 238, 0.1);
+  color: #eef1ea;
+  font-size: 0.94rem;
+  line-height: 1.4;
+}
+
+.convite-valor-minimo strong {
+  color: #f8e8c3;
+  font-weight: 700;
+}
+
+.icone-valor {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 /* Cartões principais */
@@ -951,6 +978,89 @@ input {
 .botao-confirmar-duplicado:disabled {
   opacity: 0.7;
   cursor: wait;
+}
+
+/* Observações da organização */
+.cartao-observacoes {
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.observacoes-cabecalho {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--borda-suave);
+}
+
+.observacoes-leitura {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background-color: var(--marfim-suave);
+  border: 1px solid var(--dourado-borda);
+  border-left: 4px solid var(--dourado);
+}
+
+.observacoes-texto {
+  margin: 0;
+  white-space: pre-line;
+  word-break: break-word;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--texto-principal);
+}
+
+.observacoes-vazio {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: var(--marfim-suave);
+  color: var(--texto-secundario);
+  font-size: 0.96rem;
+  text-align: center;
+}
+
+.formulario-observacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.campo-observacoes {
+  min-height: 132px;
+  resize: vertical;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.observacoes-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--texto-secundario);
+}
+
+.observacoes-pendente {
+  font-weight: 600;
+  color: var(--dourado);
+}
+
+.observacoes-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.observacoes-acoes .botao-principal {
+  flex: 1 1 220px;
+}
+
+.observacoes-acoes .botao-cancelar {
+  flex: 0 1 150px;
+  min-height: 58px;
 }
 
 @keyframes aparecerSuave {
