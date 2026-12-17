@@ -12,15 +12,28 @@ export default function ListaParticipantes({
   aoFecharFeedbackAdmin,
   aoRecarregar,
   aoRemoverParticipante,
+  aoSalvarObservacao,
 }) {
   const [confirmandoRemocaoId, setConfirmandoRemocaoId] = useState(null);
   const [removendoId, setRemovendoId] = useState(null);
+  const [editandoObservacaoId, setEditandoObservacaoId] = useState(null);
+  const [salvandoObservacaoId, setSalvandoObservacaoId] = useState(null);
 
   async function handleConfirmarRemocao(participante) {
     setRemovendoId(participante.id);
     await aoRemoverParticipante(participante);
     setRemovendoId(null);
     setConfirmandoRemocaoId(null);
+  }
+
+  async function handleSalvarObservacao(participante, texto) {
+    setSalvandoObservacaoId(participante.id);
+    const sucesso = await aoSalvarObservacao(participante, texto);
+    setSalvandoObservacaoId(null);
+    if (sucesso) {
+      setEditandoObservacaoId(null);
+    }
+    return sucesso;
   }
 
   return (
@@ -80,11 +93,21 @@ export default function ListaParticipantes({
               estaConfirmando={confirmandoRemocaoId === item.id}
               estaRemovendo={removendoId === item.id}
               aoPedirConfirmacao={(id) => {
+                setEditandoObservacaoId(null);
                 setConfirmandoRemocaoId(id);
                 aoFecharFeedbackAdmin();
               }}
               aoCancelarConfirmacao={() => setConfirmandoRemocaoId(null)}
               aoConfirmarRemocao={handleConfirmarRemocao}
+              estaEditandoObservacao={editandoObservacaoId === item.id}
+              estaSalvandoObservacao={salvandoObservacaoId === item.id}
+              aoAbrirEdicaoObservacao={(id) => {
+                setConfirmandoRemocaoId(null);
+                setEditandoObservacaoId(id);
+                aoFecharFeedbackAdmin();
+              }}
+              aoCancelarEdicaoObservacao={() => setEditandoObservacaoId(null)}
+              aoSalvarObservacao={handleSalvarObservacao}
             />
           ))}
         </ul>

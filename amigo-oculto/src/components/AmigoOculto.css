@@ -980,87 +980,135 @@ textarea {
   cursor: wait;
 }
 
-/* Observações da organização */
-.cartao-observacoes {
-  margin-bottom: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.observacoes-cabecalho {
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--borda-suave);
-}
-
-.observacoes-leitura {
-  padding: 16px 18px;
-  border-radius: 12px;
+/* Observações por participante */
+.participante-observacoes {
+  padding: 12px 14px;
+  border-radius: 10px;
   background-color: var(--marfim-suave);
   border: 1px solid var(--dourado-borda);
-  border-left: 4px solid var(--dourado);
-}
-
-.observacoes-texto {
-  margin: 0;
-  white-space: pre-line;
-  word-break: break-word;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--texto-principal);
-}
-
-.observacoes-vazio {
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background-color: var(--marfim-suave);
-  color: var(--texto-secundario);
-  font-size: 0.96rem;
-  text-align: center;
-}
-
-.formulario-observacoes {
+  border-left: 3.5px solid var(--dourado);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
 
-.campo-observacoes {
-  min-height: 132px;
-  resize: vertical;
-  line-height: 1.55;
-  font-weight: 400;
-}
-
-.observacoes-meta {
+.participante-observacoes-cabecalho {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.88rem;
-  color: var(--texto-secundario);
 }
 
-.observacoes-pendente {
-  font-weight: 600;
-  color: var(--dourado);
+.participante-observacoes-topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--verde-escuro);
 }
 
-.observacoes-acoes {
+.icone-recado-pequeno {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.participante-observacoes-rotulo {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--verde-escuro);
+}
+
+.participante-observacoes-texto {
+  margin: 0;
+  white-space: pre-line;
+  word-break: break-word;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--texto-principal);
+}
+
+.participante-observacoes-vazio {
   display: flex;
-  flex-wrap: wrap;
+}
+
+.botao-adicionar-observacao {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--dourado-borda);
+  background-color: var(--marfim-cartao);
+  color: var(--verde-escuro);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.botao-adicionar-observacao:hover {
+  background-color: var(--marfim-suave);
+  border-color: var(--dourado);
+}
+
+.botao-adicionar-observacao:focus-visible {
+  outline: 3px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.botao-observacao-acao {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--dourado-borda);
+  background-color: #ffffff;
+  color: var(--verde-escuro);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.botao-observacao-acao:hover {
+  background-color: var(--verde-suave);
+  border-color: var(--verde-medio);
+}
+
+.botao-observacao-acao:focus-visible {
+  outline: 3px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.editor-observacao-participante {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--dourado);
+  background-color: var(--marfim-suave);
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+  animation: aparecerSuave 0.22s ease-out;
 }
 
-.observacoes-acoes .botao-principal {
-  flex: 1 1 220px;
+.editor-observacao-rotulo {
+  font-family: var(--fonte-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--verde-escuro);
 }
 
-.observacoes-acoes .botao-cancelar {
-  flex: 0 1 150px;
-  min-height: 58px;
+.campo-observacao-participante {
+  min-height: 98px;
+  resize: vertical;
+  line-height: 1.5;
+  font-size: 0.98rem;
+  font-weight: 400;
+  margin-top: 0;
+}
+
+.observacoes-meta {
+  font-size: 0.85rem;
+  color: var(--texto-secundario);
 }
 
 @keyframes aparecerSuave {

@@ -102,10 +102,12 @@ export function IconeCheck() {
   );
 }
 
-export function IconeRecado() {
+export function IconeRecado({ pequena = false }) {
   return (
     <svg
-      className="icone-svg icone-secao"
+      className={
+        pequena ? "icone-svg icone-recado-pequeno" : "icone-svg icone-secao"
+      }
       viewBox="0 0 28 28"
       fill="none"
       aria-hidden="true"

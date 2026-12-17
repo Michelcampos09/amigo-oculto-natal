@@ -31,7 +31,7 @@ export const LIMITE_ESCOLHAS = 3;
 
 export const VALOR_MINIMO_PRESENTE = "R$ 80,00";
 
-export const TAMANHO_MAX_OBSERVACOES = 1000;
+export const TAMANHO_MAX_OBSERVACOES = 500;
 
 export const FLOCOS_DECORATIVOS = Array.from(
   { length: 12 },

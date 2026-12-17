@@ -14,7 +14,6 @@ import CabecalhoConvite from "./CabecalhoConvite";
 import DivisorNatalino from "./DivisorNatalino";
 import FormularioCadastro from "./FormularioCadastro";
 import ListaParticipantes from "./ListaParticipantes";
-import ObservacoesOrganizacao from "./ObservacoesOrganizacao";
 
 export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false }) {
   const [participantes, setParticipantes] = useState([]);
@@ -27,13 +26,6 @@ export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false })
   const [enviando, setEnviando] = useState(false);
   const [feedbackForm, setFeedbackForm] = useState(null);
   const [feedbackAdmin, setFeedbackAdmin] = useState(null);
-  const [observacoes, setObservacoes] = useState("");
-  const [carregandoObservacoes, setCarregandoObservacoes] = useState(() =>
-    Boolean(supabase)
-  );
-  const [erroObservacoes, setErroObservacoes] = useState("");
-  const [salvandoObservacoes, setSalvandoObservacoes] = useState(false);
-  const [feedbackObservacoes, setFeedbackObservacoes] = useState(null);
 
   async function buscarParticipantes() {
     if (!supabase) {
@@ -61,38 +53,6 @@ export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false })
     setCarregandoLista(false);
   }
 
-  async function buscarObservacoes() {
-    if (!supabase) {
-      setErroObservacoes(
-        "As variáveis de conexão com o banco não estão configuradas neste ambiente."
-      );
-      setCarregandoObservacoes(false);
-      return;
-    }
-
-    setCarregandoObservacoes(true);
-    setErroObservacoes("");
-
-    const { data, error } = await supabase
-      .from("configuracoes")
-      .select("observacoes")
-      .eq("id", 1)
-      .maybeSingle();
-
-    if (error) {
-      setErroObservacoes(
-        "Não conseguimos carregar as observações agora. Confira se a tabela configuracoes já foi criada no Supabase."
-      );
-      setCarregandoObservacoes(false);
-      return;
-    }
-
-    setObservacoes(
-      typeof data?.observacoes === "string" ? data.observacoes : ""
-    );
-    setCarregandoObservacoes(false);
-  }
-
   useEffect(() => {
     if (!supabase) {
       return;
@@ -101,38 +61,19 @@ export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false })
     let ativo = true;
 
     async function carregarInicial() {
-      const [respostaParticipantes, respostaConfig] = await Promise.all([
-        supabase.from("participantes").select("*"),
-        supabase
-          .from("configuracoes")
-          .select("observacoes")
-          .eq("id", 1)
-          .maybeSingle(),
-      ]);
-
+      const { data, error } = await supabase.from("participantes").select("*");
       if (!ativo) return;
 
-      if (respostaParticipantes.error) {
+      if (error) {
         setErroLista(
           "Não conseguimos carregar a lista de participantes agora. Tente atualizar a página."
         );
-      } else {
-        setParticipantes(respostaParticipantes.data || []);
+        setCarregandoLista(false);
+        return;
       }
-      setCarregandoLista(false);
 
-      if (respostaConfig.error) {
-        setErroObservacoes(
-          "Não conseguimos carregar as observações agora. Confira se a tabela configuracoes já foi criada no Supabase."
-        );
-      } else {
-        setObservacoes(
-          typeof respostaConfig.data?.observacoes === "string"
-            ? respostaConfig.data.observacoes
-            : ""
-        );
-      }
-      setCarregandoObservacoes(false);
+      setParticipantes(data || []);
+      setCarregandoLista(false);
     }
 
     carregarInicial();
@@ -228,7 +169,7 @@ export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false })
     if (error || !data || data.length === 0) {
       setFeedbackAdmin({
         tipo: "erro",
-        texto: `Não foi possível remover ${participante.nome}. Verifique se você continua conectado e tente novamente.`,
+        texto: `Não foi possível remover ${participante.nome}. Confira se as permissões da tabela participantes foram configuradas no Supabase e tente novamente.`,
       });
       return;
     }
@@ -240,72 +181,58 @@ export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false })
     buscarParticipantes();
   }
 
-  async function salvarObservacoes(textoRecebido) {
-    if (salvandoObservacoes) return false;
-
+  async function salvarObservacaoParticipante(participante, textoRecebido) {
     if (!supabase) {
-      setFeedbackObservacoes({
+      setFeedbackAdmin({
         tipo: "erro",
-        titulo: "Configuração indisponível",
-        texto:
-          "Não foi possível conectar ao serviço para salvar as observações.",
+        texto: "Não foi possível conectar ao serviço para salvar a observação.",
       });
       return false;
     }
 
     const textoLimpo = textoRecebido.trim().slice(0, TAMANHO_MAX_OBSERVACOES);
-
-    setSalvandoObservacoes(true);
-    setFeedbackObservacoes(null);
+    setFeedbackAdmin(null);
 
     try {
       const { data, error } = await supabase
-        .from("configuracoes")
-        .upsert(
-          {
-            id: 1,
-            observacoes: textoLimpo,
-            atualizado_em: new Date().toISOString(),
-          },
-          { onConflict: "id" }
-        )
-        .select("observacoes");
+        .from("participantes")
+        .update({ observacoes: textoLimpo })
+        .eq("id", participante.id)
+        .select("id, observacoes");
 
       if (error || !data || data.length === 0) {
-        setFeedbackObservacoes({
+        setFeedbackAdmin({
           tipo: "erro",
-          titulo: "Não foi possível salvar",
-          texto:
-            "Verifique se você continua conectado como administrador e se a tabela configuracoes está configurada no Supabase.",
+          texto: `Não foi possível salvar a observação de ${participante.nome}. Confira se o SQL da coluna observacoes e suas permissões foram executados no Supabase.`,
         });
         return false;
       }
 
-      const observacoesSalvas =
+      const observacaoSalva =
         typeof data[0]?.observacoes === "string"
           ? data[0].observacoes
           : textoLimpo;
 
-      setObservacoes(observacoesSalvas);
-      setErroObservacoes("");
-      setFeedbackObservacoes({
+      setParticipantes((anteriores) =>
+        anteriores.map((item) =>
+          item.id === participante.id
+            ? { ...item, observacoes: observacaoSalva }
+            : item
+        )
+      );
+      setFeedbackAdmin({
         tipo: "sucesso",
-        titulo: observacoesSalvas ? "Observações salvas!" : "Observações limpas!",
-        texto: observacoesSalvas
-          ? "As observações já estão visíveis para todas as pessoas da família."
-          : "O campo de observações foi limpo para todos os visitantes.",
+        texto: observacaoSalva
+          ? `Observação de ${participante.nome} atualizada.`
+          : `Observação de ${participante.nome} removida.`,
       });
       return true;
     } catch {
-      setFeedbackObservacoes({
+      setFeedbackAdmin({
         tipo: "erro",
-        titulo: "Erro de conexão",
-        texto:
-          "Aconteceu um problema ao salvar as observações. Tente novamente em instantes.",
+        texto: `Aconteceu um erro ao salvar a observação de ${participante.nome}. Tente novamente em instantes.`,
       });
       return false;
-    } finally {
-      setSalvandoObservacoes(false);
     }
   }
 
@@ -318,18 +245,6 @@ export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false })
           isAdmin={isAdmin}
           aoSair={aoSair}
           saindo={saindo}
-        />
-
-        <ObservacoesOrganizacao
-          observacoes={observacoes}
-          carregando={carregandoObservacoes}
-          erroCarregamento={erroObservacoes}
-          isAdmin={isAdmin}
-          salvando={salvandoObservacoes}
-          feedback={feedbackObservacoes}
-          aoFecharFeedback={() => setFeedbackObservacoes(null)}
-          aoSalvar={salvarObservacoes}
-          aoRecarregar={buscarObservacoes}
         />
 
         <FormularioCadastro
@@ -351,6 +266,7 @@ export default function AmigoOculto({ isAdmin = false, aoSair, saindo = false })
           aoFecharFeedbackAdmin={() => setFeedbackAdmin(null)}
           aoRecarregar={buscarParticipantes}
           aoRemoverParticipante={removerParticipante}
+          aoSalvarObservacao={salvarObservacaoParticipante}
         />
 
         <footer className="rodape-natal">
